@@ -1,0 +1,6 @@
+packages:
+  - engine
+nodeLinker: hoisted
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
