@@ -17,8 +17,7 @@
         "width": 1190,
         "height": 850,
         "minWidth": 640,
-        "minHeight": 550,
-        "theme": "Light"
+        "minHeight": 550
       }
     ],
     "security": {
@@ -27,7 +26,8 @@
   },
   "bundle": {
     "active": true,
-    "targets": ["nsis"],
+    "targets": ["msi"],
+    "publisher": "Ahmad Hassan",
     "icon": ["icons/icon.ico"]
   }
 }

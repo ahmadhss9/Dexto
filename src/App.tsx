@@ -1,13 +1,17 @@
 ﻿import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react'
 import { listen } from '@tauri-apps/api/event'
+import { invoke } from '@tauri-apps/api/core'
+import { getCurrentWindow } from '@tauri-apps/api/window'
 import {
   Activity, AppWindow, ArrowDownToLine, ArrowLeft, ArrowRight, Check, CheckCircle2,
   ChevronRight, CircleAlert, FolderOpen, Globe2, LayoutGrid, LoaderCircle, Monitor,
-  Plus, Search, Settings2, Terminal, Trash2, Upload, X,
+  ExternalLink, Plus, Search, Settings2, Terminal, Trash2, Upload, X,
 } from 'lucide-react'
 import { api, dateLabel, desktop, host, initialDraft, website, type Build, type Draft } from './model'
 
 type Page = 'dashboard' | 'create' | 'customize' | 'build' | 'apps'
+type Theme = 'system' | 'light' | 'dark'
+const themeKey = 'dexto.theme'
 const navigation = [
   { page: 'dashboard', title: 'Dashboard', icon: LayoutGrid },
   { page: 'create', title: 'Create App', icon: Plus },
@@ -41,6 +45,10 @@ function Empty({ title, children, icon = <AppWindow size={23} /> }: { title: str
 }
 
 function App() {
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem(themeKey)
+    return saved === 'light' || saved === 'dark' ? saved : 'system'
+  })
   const [page, setPage] = useState<Page>('dashboard')
   const [draft, setDraft] = useState<Draft>(initialDraft)
   const [builds, setBuilds] = useState<Build[]>([])
@@ -59,6 +67,18 @@ function App() {
   const running = builds.some(item => item.status === 'building')
   const apps = builds.filter(item => item.status === 'succeeded' && !item.removed)
   const matching = apps.filter(item => [item.name, item.url, item.description].some(value => value.toLowerCase().includes(query.trim().toLowerCase())))
+
+  useEffect(() => {
+    const system = window.matchMedia('(prefers-color-scheme: dark)')
+    const apply = () => {
+      document.documentElement.dataset.theme = theme === 'system' ? (system.matches ? 'dark' : 'light') : theme
+    }
+    apply()
+    localStorage.setItem(themeKey, theme)
+    if (desktop) void getCurrentWindow().setTheme(theme === 'system' ? null : theme).catch(cause => setError(String(cause)))
+    if (theme === 'system') system.addEventListener('change', apply)
+    return () => system.removeEventListener('change', apply)
+  }, [theme])
 
   useEffect(() => {
     if (!desktop) return
@@ -207,11 +227,21 @@ function App() {
           return <button key={item} className={active ? 'nav-link active' : 'nav-link'} aria-current={active ? 'page' : undefined} onClick={() => go(item)}><Icon size={19} /><span>{title}</span>{active && <i />}</button>
         })}</nav>
       </div>
-      <div className="sidebar-footer"><Monitor size={17} /><span>Dexto for Windows</span></div>
+      <div className="sidebar-footer" title="Created by Ahmad Hassan"><Monitor size={17} /><span>Created by Ahmad Hassan</span></div>
     </aside>
 
     <main className="workspace">
-      <header className="topbar"><span>Dexto</span><ChevronRight size={15} /><strong>{page === 'customize' ? 'Customize' : navigation.find(item => item.page === page)?.title}</strong></header>
+      <header className="topbar">
+        <div className="breadcrumb"><span>Dexto</span><ChevronRight size={15} /><strong>{page === 'customize' ? 'Customize' : navigation.find(item => item.page === page)?.title}</strong></div>
+        <div className="topbar-actions">
+          <label className="theme-control"><span>Theme</span><select value={theme} onChange={event => setTheme(event.target.value as Theme)}><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+          <a className="button secondary support-button" href="https://github.com/ahmadhss9" target="_blank" rel="noopener noreferrer" title="Support on GitHub" aria-label="Support on GitHub" onClick={event => {
+            if (!desktop) return
+            event.preventDefault()
+            void invoke('open_support').catch(cause => setError(String(cause)))
+          }}><ExternalLink size={16} /><span>Support on GitHub</span></a>
+        </div>
+      </header>
       <div className="content">
         {error && <div role="alert" className="notice danger"><CircleAlert size={19} /><span>{error}</span><button className="icon-button" aria-label="Dismiss error" onClick={() => setError('')}><X size={17} /></button></div>}
         {page === 'dashboard' && <>

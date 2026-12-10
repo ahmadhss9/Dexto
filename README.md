@@ -2,6 +2,8 @@
 
 **Your Web. Your Desktop.**
 
+Created by Ahmad Hassan. [Support on GitHub](https://github.com/ahmadhss9)
+
 Dexto turns HTTP and HTTPS websites into independent Windows desktop apps. Enter a URL and app name, upload an optional PNG or ICO, choose window and navigation settings, and build an MSI from the desktop interface. Builds shows the current stage and logs. My Apps provides recent installers, their locations, and local installer removal.
 
 ## Windows setup
@@ -24,7 +26,7 @@ pnpm install --frozen-lockfile
 pnpm desktop:dev
 ```
 
-`pnpm dev` serves the browser preview at `http://127.0.0.1:1420`. Use the desktop build to generate Windows installers. `pnpm build` type-checks and bundles the frontend. `pnpm desktop:build` stages the packaging engine and creates the Dexto NSIS installer under `src-tauri/target/release/bundle/nsis`.
+`pnpm dev` serves the browser preview at `http://127.0.0.1:1420`. `pnpm build` type-checks and bundles the frontend. `pnpm desktop:build` stages the packaging engine and creates the Dexto MSI under `src-tauri/target/release/bundle/msi`.
 
 ## Packaging and app history
 

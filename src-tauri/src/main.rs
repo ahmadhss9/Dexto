@@ -4,6 +4,14 @@ mod builds;
 
 use builds::Workspace;
 use tauri::{Emitter, Manager};
+use tauri_plugin_opener::OpenerExt;
+
+#[tauri::command]
+fn open_support(app: tauri::AppHandle) -> Result<(), String> {
+    app.opener()
+        .open_url("https://github.com/ahmadhss9", None::<&str>)
+        .map_err(|error| error.to_string())
+}
 
 fn main() {
     tauri::Builder::default()
@@ -28,6 +36,7 @@ fn main() {
             }
         })
         .invoke_handler(tauri::generate_handler![
+            open_support,
             builds::list_builds,
             builds::start_build,
             builds::build_log,
