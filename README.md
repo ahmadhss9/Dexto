@@ -1,10 +1,24 @@
 # Dexto
 
+<p align="center">
+  <img src="src/assets/dexto.png" alt="Dexto Windows app icon, an orange D shaped like a browser window" width="180">
+</p>
+
 **Your Web. Your Desktop.**
 
 Created by Ahmad Hassan. [Support on GitHub](https://github.com/ahmadhss9)
 
-Dexto turns HTTP and HTTPS websites into independent Windows desktop apps. Enter a URL and app name, upload an optional PNG or ICO, choose window and navigation settings, and build an MSI from the desktop interface. Builds shows the current stage and logs. My Apps provides recent installers, their locations, and local installer removal.
+Dexto is a Windows desktop app builder that turns HTTP and HTTPS websites into standalone apps with MSI installers. Enter a URL and app name, upload an optional PNG or ICO, and choose the window and navigation settings. Builds shows the current stage and logs. My Apps provides recent installers, their locations, and local installer removal.
+
+## Install Dexto
+
+Download the latest Windows x64 MSI from [GitHub Releases](https://github.com/ahmadhss9/Dexto/releases/latest), then open it and follow the installer prompts.
+
+## App preview
+
+![Dexto Dashboard in Light mode, showing the app icon, New app button, and recent Windows installer builds](docs/images/dexto-dashboard.png)
+
+Use the **Theme** menu to choose Light, Dark, or System.
 
 ## Windows setup
 
