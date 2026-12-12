@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import {
-  Activity, AppWindow, ArrowDownToLine, ArrowLeft, ArrowRight, Check, CheckCircle2,
+  Activity, AppWindow, ArrowDownToLine, ArrowLeft, ArrowRight, Check,
   ChevronRight, CircleAlert, FolderOpen, Globe2, LayoutGrid, LoaderCircle, Monitor,
   ExternalLink, Plus, Search, Settings2, Terminal, Trash2, Upload, X,
 } from 'lucide-react'
@@ -12,6 +12,7 @@ import { api, dateLabel, desktop, host, initialDraft, website, type Build, type 
 type Page = 'dashboard' | 'create' | 'customize' | 'build' | 'apps'
 type Theme = 'system' | 'light' | 'dark'
 const themeKey = 'dexto.theme'
+const brandIcon = new URL('./assets/dexto.png', import.meta.url).href
 const navigation = [
   { page: 'dashboard', title: 'Dashboard', icon: LayoutGrid },
   { page: 'create', title: 'Create App', icon: Plus },
@@ -29,7 +30,7 @@ const stages = [
 ] as const
 
 function Brand() {
-  return <div className="brand"><span className="brand-mark"><AppWindow size={22} strokeWidth={2.2} /></span><div><strong>Dexto</strong><small>Your Web. Your Desktop.</small></div></div>
+  return <div className="brand"><img className="brand-mark" src={brandIcon} alt="" width={36} height={36} /><strong>Dexto</strong></div>
 }
 
 function AppIcon({ icon }: { icon?: string }) {
@@ -70,8 +71,11 @@ function App() {
 
   useEffect(() => {
     const system = window.matchMedia('(prefers-color-scheme: dark)')
+    const root = document.documentElement
+    const themeColor = document.querySelector('meta[name="theme-color"]')
     const apply = () => {
-      document.documentElement.dataset.theme = theme === 'system' ? (system.matches ? 'dark' : 'light') : theme
+      root.dataset.theme = theme === 'system' ? (system.matches ? 'dark' : 'light') : theme
+      themeColor?.setAttribute('content', getComputedStyle(root).backgroundColor)
     }
     apply()
     localStorage.setItem(themeKey, theme)
@@ -208,8 +212,7 @@ function App() {
 
   function renderHistory(items: Build[]) {
     if (!items.length) return <Empty title="No builds yet" icon={<Activity size={22} />}>
-      <p>Your builds will appear here after you create an app.</p>
-      <button className="text-button" onClick={() => go('create')}>Create an app <ArrowRight size={15} /></button>
+      <p>Create an app to see its build status and logs here.</p>
     </Empty>
     return <div className="activity-list">{items.map(item => <button className="activity-row" key={item.id} onClick={() => openBuild(item)}>
       <AppIcon icon={item.icon} /><span className="row-name"><strong>{item.name}</strong><small>{host(item.url)}</small></span>
@@ -221,10 +224,9 @@ function App() {
     <aside className="sidebar">
       <Brand />
       <div className="nav-group">
-        <p>Workspace</p>
         <nav aria-label="Workspace">{navigation.map(({page: item, title, icon: Icon}) => {
           const active = page === item || item === 'create' && page === 'customize'
-          return <button key={item} className={active ? 'nav-link active' : 'nav-link'} aria-current={active ? 'page' : undefined} onClick={() => go(item)}><Icon size={19} /><span>{title}</span>{active && <i />}</button>
+          return <button key={item} className={active ? 'nav-link active' : 'nav-link'} aria-current={active ? 'page' : undefined} onClick={() => go(item)}><Icon size={18} /><span>{title}</span></button>
         })}</nav>
       </div>
       <div className="sidebar-footer" title="Created by Ahmad Hassan"><Monitor size={17} /><span>Created by Ahmad Hassan</span></div>
@@ -245,22 +247,16 @@ function App() {
       <div className="content">
         {error && <div role="alert" className="notice danger"><CircleAlert size={19} /><span>{error}</span><button className="icon-button" aria-label="Dismiss error" onClick={() => setError('')}><X size={17} /></button></div>}
         {page === 'dashboard' && <>
-          <div className="page-heading"><h1>Dashboard</h1><p>Your workspace for creating and managing desktop apps.</p></div>
-          <section className="hero">
-            <div className="hero-copy"><h2>Your Web.<br />Your Desktop.</h2><p>Turn the sites you use every day into standalone Windows apps.</p><button className="button hero-button" onClick={newApp}><Plus size={19} /> Create new app <ArrowRight size={17} /></button></div>
-            <div className="hero-art" aria-hidden="true">
-              <div className="art-orbit orbit-one" /><div className="art-orbit orbit-two" />
-              <div className="art-window back-window"><div className="art-title"><i /><i /><i /></div><div className="art-url"><Globe2 size={14} /><span /></div><div className="art-lines"><b /><b /><b /></div></div>
-              <div className="art-window front-window"><div className="art-title"><i /><i /><i /></div><div className="art-body"><div><AppWindow size={32} strokeWidth={1.6} /></div><span /><span /></div></div>
-              <div className="art-arrow"><ArrowRight size={19} /></div>
-            </div>
-          </section>
-          <div className="stats">
-            <Stat icon={<AppWindow size={21} />} label="Apps created" value={builds.filter(item => item.status === 'succeeded').length} />
-            <Stat icon={<Activity size={21} />} label="Total builds" value={builds.length} />
-            <Stat icon={<CheckCircle2 size={21} />} label="Latest build" value={builds[0] ? status[builds[0].status] : '—'} />
+          <div className="page-heading heading-action dashboard-heading">
+            <div><h1>Dashboard</h1><p>Turn websites into standalone Windows apps.</p></div>
+            <button className="button primary" onClick={newApp}><Plus size={17} /> New app</button>
           </div>
-          <section className="panel dashboard-activity"><div className="panel-head"><div><h2>Recent build activity</h2><p>Track your latest desktop app builds.</p></div><button className="text-button" onClick={() => go('build')}>View all builds <ArrowRight size={15} /></button></div>{renderHistory(builds.slice(0, 4))}</section>
+          <dl className="panel stats">
+            <Stat label="Apps created" value={builds.filter(item => item.status === 'succeeded').length} />
+            <Stat label="Total builds" value={builds.length} />
+            <Stat label="Latest build" value={builds[0] ? status[builds[0].status] : '—'} />
+          </dl>
+          <section className="panel dashboard-activity"><div className="panel-head"><h2>Recent builds</h2><button className="text-button" onClick={() => go('build')}>View all builds <ArrowRight size={15} /></button></div>{renderHistory(builds.slice(0, 4))}</section>
           {apps.length > 0 && <section className="panel"><div className="panel-head"><h2>Recently created apps</h2><button className="text-button" onClick={() => go('apps')}>My Apps <ArrowRight size={15} /></button></div>{renderHistory(apps.slice(0, 3))}</section>}
         </>}
 
@@ -337,8 +333,8 @@ function App() {
   </div>
 }
 
-function Stat({ icon, label, value }: { icon: ReactNode; label: string; value: number | string }) {
-  return <div className="panel stat"><div className="stat-icon">{icon}</div><div><p>{label}</p><strong>{value}</strong></div></div>
+function Stat({ label, value }: { label: string; value: number | string }) {
+  return <div className="stat"><dt>{label}</dt><dd>{value}</dd></div>
 }
 
 function Toggle({ title, info, checked, onChange }: { title: string; info: string; checked: boolean; onChange: (value: boolean) => void }) {
