@@ -3,7 +3,7 @@ import { listen } from '@tauri-apps/api/event'
 import { invoke } from '@tauri-apps/api/core'
 import { getCurrentWindow } from '@tauri-apps/api/window'
 import {
-  Activity, AppWindow, ArrowDownToLine, ArrowLeft, ArrowRight, Check,
+  Activity, AppWindow, ArrowDownToLine, ArrowLeft, ArrowRight, Check, CheckCircle2,
   ChevronRight, CircleAlert, FolderOpen, Globe2, LayoutGrid, LoaderCircle, Monitor,
   ExternalLink, Plus, Search, Settings2, Terminal, Trash2, Upload, X,
 } from 'lucide-react'
